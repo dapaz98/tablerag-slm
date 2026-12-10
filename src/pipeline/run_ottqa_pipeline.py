@@ -92,12 +92,21 @@ for sample in questions[:MAX_SAMPLES]:
     hit10 = OTTQAMetrics.hits_at_k(gold_table, final_tables, 10)
     mrr = OTTQAMetrics.reciprocal_rank(gold_table, final_tables)
 
+    # Error taxonomy.
+    #
+    # RERANKER_DROP only exists when a re-ranker actually ran. In the
+    # baseline (USE_RERANKER=False) the gold table is lost simply because
+    # the top-RETRIEVAL_TOP_K list was truncated to RERANK_TOP_K, which is
+    # a cutoff, not a re-ranker decision. Labelling those as RERANKER_DROP
+    # asserts something false about the baseline.
     error_type = "SUCCESS"
     if not in_final_results:
         if not in_initial_retrieval:
-            error_type = "BI_ENCODER_FAILURE"  # O primeiro modelo nem achou
+            error_type = "BI_ENCODER_FAILURE"   # not retrieved at all
+        elif USE_RERANKER:
+            error_type = "RERANKER_DROP"        # re-ranker pushed it out
         else:
-            error_type = "RERANKER_DROP"       # O re-ranker eliminou do top 10
+            error_type = "TOP_K_CUTOFF"         # lost to the top-k cutoff
 
     results.append({
         "question_id": question_id,
@@ -116,6 +125,11 @@ for sample in questions[:MAX_SAMPLES]:
         "rerank_latency_ms": rerank_latency_ms,
         "total_latency_ms": emb_latency_ms + rerank_latency_ms,
         "reranker_used": USE_RERANKER,
+        # Latency provenance: both stages run locally on this machine, so
+        # these numbers are comparable to each other but NOT to the
+        # Together AI latencies in the WTQ benchmark, which include network
+        # round-trip and datacenter hardware.
+        "execution_environment": "local",
     })
 
 total_time_seconds = time.time() - start_retrieval_loop
@@ -139,3 +153,8 @@ print(f"MRR          : {results_df['mrr'].mean():.4f}")
 print(f"Total time   : {total_time_seconds:.2f}s")
 print(f"Avg latency  : {avg_latency_ms:.2f}ms")
 print(f"CSV          : {RESULTS_PATH}")
+print(
+    "\nNOTE: latencies above are LOCAL (bi-encoder / cross-encoder on this "
+    "machine). Do not compare them directly against API-served model "
+    "latencies."
+)

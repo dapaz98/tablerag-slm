@@ -20,11 +20,11 @@ class SchemaExtractor:
 
         cursor = conn.cursor()
 
-        query = f"""
-        PRAGMA table_info({table_name});
-        """
-
-        cursor.execute(query)
+        # Quoted identifier: WTQ table names are generated from file
+        # paths and must be passed as a literal, not interpolated bare.
+        cursor.execute(
+            'PRAGMA table_info("' + str(table_name) + '")'
+        )
 
         schema_info = cursor.fetchall()
 
@@ -49,11 +49,11 @@ class SchemaExtractor:
             self.database_path
         )
 
-        query = f"""
+        query = f'''
         SELECT *
-        FROM {table_name}
-        LIMIT {limit}
-        """
+        FROM "{table_name}"
+        LIMIT {int(limit)}
+        '''
 
         dataframe = pd.read_sql_query(
             query,

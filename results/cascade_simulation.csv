@@ -1,0 +1,6 @@
+cheap,strong,n,acc_cheap_only,acc_strong_only,acc_cascade,frac_escalated,acc_random_escalation,gain_over_random
+llama3.2:3b,gpt-oss-120b,3226,0.332,0.539,0.426,0.242,0.383,0.043
+deepseek-coder:6.7b,gpt-oss-120b,3226,0.373,0.539,0.411,0.144,0.397,0.014
+qwen2.5-coder:7b,gpt-oss-120b,3226,0.473,0.539,0.494,0.119,0.481,0.014
+llama-3.3-70b,gpt-oss-120b,3226,0.464,0.539,0.549,0.235,0.482,0.068
+gemma4:e4b,gpt-oss-120b,3226,0.5,0.539,0.526,0.126,0.505,0.021

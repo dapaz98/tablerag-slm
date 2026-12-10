@@ -1,0 +1,54 @@
+question_id,question,lexical,gold,agrees
+nt-2,which team won previous to crettyard?,ordinal,ordinal,True
+nt-3,how many more passengers flew to los angeles than to saskatoon from manzanillo airport in 2013?,arithmetic,arithmetic,True
+nt-8,"after winning on four credits with a full house, what is your payout?",comparison,lookup,False
+nt-9,which players played the same position as ardo kreek?,lookup,comparison,False
+nt-14,which athlete was from south korea after the year 2010?,comparison,comparison,True
+nt-15,what was the venue when he placed first?,superlative,lookup,False
+nt-24,who ranked right after turkey?,ordinal,ordinal,True
+nt-29,what is the total population in dzhebariki-khaya?,lookup,lookup,True
+nt-34,who was the top ranked competitor in this race?,superlative,lookup,False
+nt-40,what was the number of silver medals won by ukraine?,count,lookup,False
+nt-46,what is the largest penalty?,superlative,superlative,True
+nt-53,what is the total number of pylons listed?,count,count,True
+nt-64,how many districts are there in virginia?,count,count,True
+nt-67,what is the number of tv shows that charmaine sheh has appeared on?,count,count,True
+nt-68,"amazon is at the top of the chart, but what is the name below it?",ordinal,ordinal,True
+nt-69,when was the last time kansas state lost with 0 points in manhattan?,superlative,superlative,True
+nt-84,which year had the most titles released?,superlative,superlative,True
+nt-87,who was the only judge appointed by mckinley?,lookup,lookup,True
+nt-92,who was the first to take office?,superlative,superlative,True
+nt-94,what is the next event after hardcore tv #15?,ordinal,arithmetic,False
+nt-104,which composer produced his title after 2001?,comparison,lookup,False
+nt-107,which player ranked the most?,superlative,superlative,True
+nt-111,how long after fairfield was no. 1 built?,count,arithmetic,False
+nt-116,what is the difference in runners-up from coleraine academical institution and royal school dungannon?,arithmetic,arithmetic,True
+nt-124,how many times has germany won bronze?,count,count,True
+nt-130,why type of genre was peter maxwell davies' work that was the same as emil petrovics',comparison,comparison,True
+nt-132,what is the difference (in years) between when the royal blue began and the year the crusader began?,lookup,arithmetic,False
+nt-148,who received the least amount of votes?,superlative,superlative,True
+nt-158,"which mountain peak has a prominence more than 10,000 ft?",comparison,lookup,False
+nt-159,how many mines were in temagami?,count,count,True
+nt-160,how many gold medals did this country win during these olympics?,count,count,True
+nt-169,which schools have the largest number of shared titles?,superlative,superlative,True
+nt-170,what name comes next fairfield?,ordinal,ordinal,True
+nt-177,which is the most recent source for the name?,superlative,superlative,True
+nt-178,which province is the top consumer of wine?,superlative,superlative,True
+nt-180,how long did ian armstrong serve?,count,arithmetic,False
+nt-195,which three artists had a single at number 1 for at least 7 weeks on the australian singles charts in 1977?,superlative,lookup,False
+nt-206,what car achieved the highest qual?,superlative,superlative,True
+nt-208,which secretary of state came after jack pkckersgill?,ordinal,ordinal,True
+nt-212,how many consecutive songs were by the album leaf?,ordinal,count,False
+nt-219,what award was won previously just before the medaglia pontificia anno xiii was awarded?,ordinal,ordinal,True
+nt-227,when was the last super chinese game released?,superlative,superlative,True
+nt-241,what year has no place indicated?,lookup,lookup,True
+nt-248,what is the number of games played against vietnam?,count,count,True
+nt-250,what is the number of points scored on 6 february 1922?,count,aggregation,False
+nt-260,which illustrator was responsible for the last award winner?,superlative,superlative,True
+nt-264,what is the number of buildings under 200 ft?,count,count,True
+nt-267,total number of players whose home town was in north carolina (nc),count,count,True
+nt-270,is the united stated or scotland better?,superlative,superlative,True
+nt-281,how many ships were launched in the year 1944?,count,count,True
+nt-283,how long has internacional de madrid cf been playing in the 3ª division?,count,count,True
+nt-284,how many total medals has the united states won in women's figure skating?,count,aggregation,False
+nt-292,what is the total number of gold medals won by jamaica?,count,lookup,False

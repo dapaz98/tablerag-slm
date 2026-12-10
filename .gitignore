@@ -1,1 +1,35 @@
-.vscode/.env
+# ---- Secrets — NEVER commit these ----
+.env
+*.env
+!.env.example
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# ---- Datasets (not redistributed; see scripts/download_data.sh) ----
+data/raw/
+data/processed/
+data/databases/
+data/*.zip
+data/*.tar.gz
+
+# ---- Generated artifacts ----
+embeddings/
+notebooks/gpt_oss_analysis/
+
+# ---- Raw run dumps (tracked only in compressed form) ----
+results/final_benchmark.csv
+results/final_benchmark_official.csv
+results/error_analysis.csv
+
+# ---- Scratch copies ----
+*[Cc]opy.ipynb
+
+# ---- OS / editor ----
+.DS_Store
+.vscode/

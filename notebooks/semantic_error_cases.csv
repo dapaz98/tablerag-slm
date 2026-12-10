@@ -1,0 +1,871 @@
+semantic_category,model_name,prompt_method,question,prompt,generated_sql,gold_answer,predicted_answer
+aggregation,llama-3.3-70b,embedding-content-aware,what is the total days held on # 1st?,"You are an expert Text-to-SQL assistant.
+
+        Generate ONLY valid SQLite SQL.
+
+        Table:
+        table_204_23
+
+        Columns:
+        unknown_column, wrestlers, reign, date, days_held, location, event, notes
+
+        Relevant rows retrieved from the table:
+
+        — | Vacated | 1 | July 1993 | 39 |  |  | ECW vacated the title after Candido left the promotion for the Smoky Mountain Wrestling organization.
+1 | The Super Destroyers
+(A.J. Petrucci and Doug Stahl) | 1 | June 23, 1992 | 283 | Philadelphia, PA | Live event | Petrucci and Stahl won the titles in a tournament final.
+27 | The Dudley Boyz | 2 | June 20, 1997 | 29 | Waltham, MA | Hardcore TV #218 | The Dudley Boyz defeated Kronus in a handicap match as a result of a sidelining injury sustained by Saturn. Aired 6-26-97 on TV
+— | Vacated | 2 | October 1, 1993 | 0 | Philadelphia, PA | Bloodfest: Part 1 | ECW vacated the championships after The Dark Patriot and Eddie Gilbert left the organization.
+29 | The Dudley Boyz | 3 | August 17, 1997 | 95 | Fort Lauderdale, FL | Hardcore Heaven (1997) | The Dudley Boyz won the championship via forfeit as a result of Mustapha Saed leaving the promotion before Hardcore Heaven took place.
+
+        Important:
+        - Use only the provided schema.
+        - Pay attention to values shown in the retrieved rows.
+        - Return only SQL.
+        - Do not explain anything.
+
+        Question:
+        what is the total days held on # 1st?
+
+        SQL:",SELECT SUM(days_held) FROM table_204_23 WHERE reign = 1;,283,2244
+aggregation,gpt-oss-120b,zero-shot,which player had the most total points?,"You are an expert Text-to-SQL assistant
+        Your task is to generate a syntactically correct SQLite SQL query based ONLY on the provided schema and question
+        Rules:
+        - Return ONLY the SQL query.
+        - Do NOT include explanations, markdown, comments, or extra text.
+        - Use ONLY tables and columns present in the schema.
+        - Do NOT invent column names or table names.
+
+        Database schema:
+
+        Table: table_204_292
+
+        Columns:
+        no, name, class, games, minutes, points, two_points, two_points_1, three_points, three_points_1, free_throws, free_throws_1, rebounds, rebounds_1, rebounds_2, assists, turnovers, steals, blocked_shots, personal_fouls, fouls_drawn
+
+        User question:
+        which player had the most total points?
+
+        SQL:",SELECT name FROM table_204_292 WHERE points = (SELECT MAX(points) FROM table_204_292);,Amber Merritt,Tina McKenzie
+aggregation,llama3.2:3b,content-aware,name all the companies whose arms sales as share of company's total sales is below 75%.,"You are an expert Text-to-SQL assistant.
+
+        Your task is to generate a syntactically correct SQLite query based ONLY on the provided schema and question.
+
+        Rules:
+        - Return ONLY the SQL query.
+        - Do NOT include explanations, markdown, comments, or extra text.
+        - Use ONLY tables and columns present in the schema.
+        - Do NOT invent table names or column names.
+        - All table and column names are normalized and must be used exactly as provided.
+        - Preserve underscores (_) in table and column names.
+        - If filtering text values, use the values exactly as they appear in the table content.
+        
+
+        Database schema:
+
+        Table:
+        table_204_681
+
+        Columns:
+        two_thousand_and_eleven_rank, two_thousand_and_ten_rank, two_thousand_and_nine_rank, two_thousand_and_eight_rank, two_thousand_and_seven_rank, company_country, two_thousand_and_eleven_arms_sales_us_dollar_m, two_thousand_and_ten_arms_sales_us_dollar_m, two_thousand_and_nine_arms_sales_us_dollar_m, two_thousand_and_eight_arms_sales_us_dollar_m, two_thousand_and_seven_arms_sales_us_dollar_m, arms_sales_as_share_of_company_s_total_sales_percent
+
+        Sample rows:
+
+         two_thousand_and_eleven_rank two_thousand_and_ten_rank two_thousand_and_nine_rank two_thousand_and_eight_rank two_thousand_and_seven_rank company_country  two_thousand_and_eleven_arms_sales_us_dollar_m two_thousand_and_ten_arms_sales_us_dollar_m two_thousand_and_nine_arms_sales_us_dollar_m two_thousand_and_eight_arms_sales_us_dollar_m two_thousand_and_seven_arms_sales_us_dollar_m  arms_sales_as_share_of_company_s_total_sales_percent
+                            1                         1                          1                           2                           3 Lockheed Martin                                           36270                                       35730                                        33430                                         29880                                         29400                                                    78
+                            2                         3                          3                           3                           1          Boeing                                           31830                                       31360                                        32300                                         29200                                         30480                                                    46
+                            3                         2                          2                           1                           2     BAE Systems                                           29150                                       32880                                        33250                                         32420                                         29860                                                    95
+
+        User question:
+        name all the companies whose arms sales as share of company's total sales is below 75%.
+
+        SQL:",SELECT DISTINCT company_country FROM table_204_681 WHERE arms_sales_as_share_of_company_s_total_sales_percent < 75,Boeing|General Dynamics|Airbus Group|Finmeccanica|United Technologies Corporation|Thales Group|Honeywell|SAFRAN|Computer Sciences Corp.|Rolls-Royce|Oshkosh Corporation|General Electric|ITT Corp.,Boeing
+superlative_max,gemma4:e4b,zero-shot,which country has the most bronze medals?,"You are an expert Text-to-SQL assistant
+        Your task is to generate a syntactically correct SQLite SQL query based ONLY on the provided schema and question
+        Rules:
+        - Return ONLY the SQL query.
+        - Do NOT include explanations, markdown, comments, or extra text.
+        - Use ONLY tables and columns present in the schema.
+        - Do NOT invent column names or table names.
+
+        Database schema:
+
+        Table: table_204_75
+
+        Columns:
+        year, place, gold, silver, bronze
+
+        User question:
+        which country has the most bronze medals?
+
+        SQL:",SELECT place FROM table_204_75 ORDER BY bronze DESC LIMIT 1,Italy,Caracas
+superlative_max,qwen2.5-coder:7b,zero-shot,which country has the most bronze medals?,"You are an expert Text-to-SQL assistant
+        Your task is to generate a syntactically correct SQLite SQL query based ONLY on the provided schema and question
+        Rules:
+        - Return ONLY the SQL query.
+        - Do NOT include explanations, markdown, comments, or extra text.
+        - Use ONLY tables and columns present in the schema.
+        - Do NOT invent column names or table names.
+
+        Database schema:
+
+        Table: table_204_75
+
+        Columns:
+        year, place, gold, silver, bronze
+
+        User question:
+        which country has the most bronze medals?
+
+        SQL:",SELECT place FROM table_204_75 ORDER BY bronze DESC LIMIT 1,Italy,Caracas
+superlative_max,deepseek-coder:6.7b,zero-shot,in which year were the most steam locomotives built?,"You are an expert Text-to-SQL assistant
+        Your task is to generate a syntactically correct SQLite SQL query based ONLY on the provided schema and question
+        Rules:
+        - Return ONLY the SQL query.
+        - Do NOT include explanations, markdown, comments, or extra text.
+        - Use ONLY tables and columns present in the schema.
+        - Do NOT invent column names or table names.
+
+        Database schema:
+
+        Table: table_204_30
+
+        Columns:
+        year_built, works_number, wheel_arr, gauge, original_owner, name, current_location, notes
+
+        User question:
+        in which year were the most steam locomotives built?
+
+        SQL:",SELECT MAX(year_built) FROM table_204_30 WHERE works_number = 'steam locomotive';,1898,
+counting,gemma4:e4b,content-aware,how many more votes did the liberal democratic league win over the free-thinking democratic league?,"You are an expert Text-to-SQL assistant.
+
+        Your task is to generate a syntactically correct SQLite query based ONLY on the provided schema and question.
+
+        Rules:
+        - Return ONLY the SQL query.
+        - Do NOT include explanations, markdown, comments, or extra text.
+        - Use ONLY tables and columns present in the schema.
+        - Do NOT invent table names or column names.
+        - All table and column names are normalized and must be used exactly as provided.
+        - Preserve underscores (_) in table and column names.
+        - If filtering text values, use the values exactly as they appear in the table content.
+        
+
+        Database schema:
+
+        Table:
+        table_202_191
+
+        Columns:
+        party, votes, percent, seats, plus
+
+        Sample rows:
+
+                                            party   votes percent seats plus
+                Liberal Democratic League 164,376    28.2    34   +8
+                 Anti Revolutionary Party 143,843    24.7    15   –7
+General League of Roman Catholic Caucuses  76,605    13.1    25    0
+
+        User question:
+        how many more votes did the liberal democratic league win over the free-thinking democratic league?
+
+        SQL:","SELECT
+  (SELECT CAST(REPLACE(votes, ',', '') AS INTEGER) FROM table_202_191 WHERE party = 'Liberal Democratic League') - (SELECT CAST(REPLACE(votes, ',', '') AS INTEGER) FROM table_202_191 WHERE party = 'Free-Thinking Democratic League')","112,781",
+counting,llama-3.3-70b,schema-linking,what was the total number of matches played from 2001 to 2014?,"You are an expert Text-to-SQL assistant.
+
+        Generate ONLY valid SQLite SQL.
+
+        Table:
+        table_204_153
+
+        Most relevant columns for this question:
+        tournament, two_thousand_and_two, two_thousand_and_seven, two_thousand_and_eleven, two_thousand_and_fourteen
+
+        Relevant rows retrieved from the table:
+
+        Titles–Finals | 0–0 | 0–0 | 0–0 | 0–0 | 0–0 | 0–0 | 0–0 | 0–0 | 0–1 | 0–1 | 0–0 | 0–0 | 0–0 |  | 0–2
+Win–Loss | 0–0 | 0–0 | 0–0 | 0–0 | 0–0 | 2–1 | 0–0 | 0–0 | 0–1 | 3–4 | 6–3 | 3–4 | 5–4 | 0–1 | 19–18
+Wimbledon | A | A | A | A | A | A | Q1 | Q1 | Q1 | 2R | 4R | 2R | QF |  | 9–4
+Australian Open | A | A | A | A | A | A | Q3 | A | Q3 | 4R | 2R | 1R | 1R | 1R | 3–5
+Year End Ranking | 427 | 440 | 371 | 219 | 142 | 125 | 222 | 209 | 101 | 70 | 57 | 74 | 72 |  | 
+
+        Important:
+        - Use ONLY the columns listed above.
+        - Do NOT invent column names.
+        - Return only SQL, no explanation.
+
+        Question:
+        what was the total number of matches played from 2001 to 2014?
+
+        SQL:","SELECT 
+  two_thousand_and_two + two_thousand_and_seven + two_thousand_and_eleven + two_thousand_and_fourteen
+FROM 
+  table_204_153",37,3
+counting,deepseek-coder:6.7b,schema-linking,how many languages have a name that is derived from a country?,"You are an expert Text-to-SQL assistant.
+
+        Generate ONLY valid SQLite SQL.
+
+        Table:
+        table_204_61
+
+        Most relevant columns for this question:
+        language, number, percentage_percent, males, females
+
+        Relevant rows retrieved from the table:
+
+        Persons
+that didn't name
+their native language | 27 | >0.01 | 14 | 13
+Ukrainian | 2 350 | 0.42 | 2 302 | 48
+Russian | 15 137 | 2.73 | 13 551 | 1 586
+German | 35 931 | 6.49 | 17 409 | 18 522
+Polish | 447 685 | 80.86 | 216 794 | 230 891
+
+        Important:
+        - Use ONLY the columns listed above.
+        - Do NOT invent column names.
+        - Return only SQL, no explanation.
+
+        Question:
+        how many languages have a name that is derived from a country?
+
+        SQL:","SELECT COUNT(*) 
+FROM table_204_61 
+WHERE language LIKE '%_of_%' OR language LIKE '%land';",4,0
+entity_lookup,qwen2.5-coder:7b,content-aware,"taylor kelly is shorter than 6' 3"", which other player is also shorter than 6' 3""?","You are an expert Text-to-SQL assistant.
+
+        Your task is to generate a syntactically correct SQLite query based ONLY on the provided schema and question.
+
+        Rules:
+        - Return ONLY the SQL query.
+        - Do NOT include explanations, markdown, comments, or extra text.
+        - Use ONLY tables and columns present in the schema.
+        - Do NOT invent table names or column names.
+        - All table and column names are normalized and must be used exactly as provided.
+        - Preserve underscores (_) in table and column names.
+        - If filtering text values, use the values exactly as they appear in the table content.
+        
+
+        Database schema:
+
+        Table:
+        table_204_105
+
+        Columns:
+        unknown_column, name, height, weight_lbs, position, class, hometown, previous_team_s
+
+        Sample rows:
+
+                       unknown_column name             height   weight_lbs position class hometown previous_team_s
+                  New Mexico""                                                                             
+                           F""  Fr. Richmond, CA, U.S. Sacred Heart                                        
+Allegany College of Maryland""                                                                             
+
+        User question:
+        taylor kelly is shorter than 6' 3"", which other player is also shorter than 6' 3""?
+
+        SQL:",SELECT name FROM table_204_105 WHERE height < '6-3' AND name != 'Taylor Kelly';,Steven Shepp,
+entity_lookup,deepseek-coder:6.7b,schema-linking,which country is represented for both men and women at the top of the list?,"You are an expert Text-to-SQL assistant.
+
+        Generate ONLY valid SQLite SQL.
+
+        Table:
+        table_203_787
+
+        Most relevant columns for this question:
+        edition, year, men_s_winner, time_h_m_s, women_s_winner
+
+        Relevant rows retrieved from the table:
+
+        30th | 2009 | Feyisa Lilesa (ETH) | 2:09:11 | Kateryna Stetsenko (UKR) | 2:32:45
+21st | 2000 | Simon Pride (GBR) | 2:18:49 | Sonia O'Sullivan (IRL) | 2:35:42
+26th | 2005 | Dmytro Osadchyy (UKR) | 2:13:14 | Zinaida Semenova (RUS) | 2:32:53
+29th | 2008 | Andriy Naumov (UKR) | 2:11:06 | Larisa Zyuzko (RUS) | 2:29:55
+27th | 2006 | Aleksey Sokolov (RUS) | 2:11:39 | Alina Ivanova (RUS) | 2:29:49
+
+        Important:
+        - Use ONLY the columns listed above.
+        - Do NOT invent column names.
+        - Return only SQL, no explanation.
+
+        Question:
+        which country is represented for both men and women at the top of the list?
+
+        SQL:","SELECT edition, year, men_s_winner, time_h_m_s, women_s_winner 
+FROM table_203_787 
+WHERE (men_s_winner LIKE '%(%' AND women_s_winner LIKE '%(%') 
+ORDER BY STRFTIME('%H:%M:%S', time_h_m_s) ASC, STRFTIME('%H:%M:%S', time_h_m_s) ASC 
+LIMIT 1;",Ireland,34th
+entity_lookup,llama-3.3-70b,schema-linking,who scored better in the 1995 fifa world cup denmark or the united states?,"You are an expert Text-to-SQL assistant.
+
+        Generate ONLY valid SQLite SQL.
+
+        Table:
+        table_204_930
+
+        Most relevant columns for this question:
+        competition, stage, opponent, result, scorers
+
+        Relevant rows retrieved from the table:
+
+        1995 FIFA World Cup | First stage | Denmark
+ China PR
+ United States | 0–5
+2–4
+1–4 | 0
+Hughes, Iannotta
+Casagrande
+1999 FIFA World Cup | First stage | Ghana
+ Sweden
+ China PR | 1–1
+1–3
+1–3 | Murray
+Murray
+Salisbury
+2011 FIFA World Cup | Quarterfinals | Sweden | 1–3 | Perry
+2004 Summer Olympics | First stage | Brazil
+ Greece
+ United States | 0–1
+1–0
+1–1 | 0
+Garriock
+Peters
+2008 AFC Asian Cup | Third place | Japan | 0–3 | 
+
+        Important:
+        - Use ONLY the columns listed above.
+        - Do NOT invent column names.
+        - Return only SQL, no explanation.
+
+        Question:
+        who scored better in the 1995 fifa world cup denmark or the united states?
+
+        SQL:","SELECT 
+  MAX(CASE WHEN opponent = 'Denmark' THEN result END) AS denmark_result,
+  MAX(CASE WHEN opponent = 'United States' THEN result END) AS united_states_result
+FROM 
+  table_204_930
+WHERE 
+  competition = '1995 FIFA World Cup';",United States,
+superlative_min,llama-3.3-70b,zero-shot,which engine has the smallest compression rate?,"You are an expert Text-to-SQL assistant
+        Your task is to generate a syntactically correct SQLite SQL query based ONLY on the provided schema and question
+        Rules:
+        - Return ONLY the SQL query.
+        - Do NOT include explanations, markdown, comments, or extra text.
+        - Use ONLY tables and columns present in the schema.
+        - Do NOT invent column names or table names.
+
+        Database schema:
+
+        Table: table_203_525
+
+        Columns:
+        car, engine, compression, power, torque, turbo, stock_boost, turbine, compressor
+
+        User question:
+        which engine has the smallest compression rate?
+
+        SQL:",SELECT engine FROM table_203_525 ORDER BY compression ASC LIMIT 1,'90-'94 N14 Pulsar GTi-R,Redtop
+superlative_min,qwen2.5-coder:7b,zero-shot,who scored the least?,"You are an expert Text-to-SQL assistant
+        Your task is to generate a syntactically correct SQLite SQL query based ONLY on the provided schema and question
+        Rules:
+        - Return ONLY the SQL query.
+        - Do NOT include explanations, markdown, comments, or extra text.
+        - Use ONLY tables and columns present in the schema.
+        - Do NOT invent column names or table names.
+
+        Database schema:
+
+        Table: table_204_716
+
+        Columns:
+        year, winners, score, score_1, runners_up, venue, winning_captain
+
+        User question:
+        who scored the least?
+
+        SQL:",SELECT MIN(score) FROM table_204_716,Wicklow,0-16 (16)
+superlative_min,gemma4:e4b,content-aware,which driver has the least amount of points?,"You are an expert Text-to-SQL assistant.
+
+        Your task is to generate a syntactically correct SQLite query based ONLY on the provided schema and question.
+
+        Rules:
+        - Return ONLY the SQL query.
+        - Do NOT include explanations, markdown, comments, or extra text.
+        - Use ONLY tables and columns present in the schema.
+        - Do NOT invent table names or column names.
+        - All table and column names are normalized and must be used exactly as provided.
+        - Preserve underscores (_) in table and column names.
+        - If filtering text values, use the values exactly as they appear in the table content.
+        
+
+        Database schema:
+
+        Table:
+        table_203_76
+
+        Columns:
+        pos, no, driver, constructor, laps, time_retired, grid, points
+
+        Sample rows:
+
+        pos  no             driver      constructor  laps time_retired grid points
+  1  10 Juan Pablo Montoya McLaren-Mercedes    60  1:24:29.588    3   10.0
+  2   5    Fernando Alonso          Renault    60       +2.739    1    8.0
+  3   9     Kimi Räikkönen McLaren-Mercedes    60      +14.436 12 †    6.0
+
+        User question:
+        which driver has the least amount of points?
+
+        SQL:",SELECT driver FROM table_203_76 ORDER BY points ASC LIMIT 1,Ralf Schumacher,Jarno Trulli
+comparison,llama-3.3-70b,embedding-content-aware,which has a distance less than 3.0 kilometers?,"You are an expert Text-to-SQL assistant.
+
+        Generate ONLY valid SQLite SQL.
+
+        Table:
+        table_203_273
+
+        Columns:
+        name, japanese, distance_km, connections, location
+
+        Relevant rows retrieved from the table:
+
+        Hattori | 服部 | 16.2 |  | Sōja
+Sōja | 総社 | 20.4 | Hakubi Line
+Ibara Railway Ibara Line | Sōja
+Bizen-Mikado | 備前三門 | 1.9 |  | Kita-ku, Okayama
+Okayama | 岡山 | 0.0 | Sanyō Shinkansen, Sanyō Main Line, Akō Line, Hakubi Line, Uno Line (Seto-Ōhashi Line), Tsuyama Line
+Okayama Electric Tramway: Higashiyama Line, Seikibashi Line | Kita-ku, Okayama
+Bizen-Ichinomiya | 備前一宮 | 6.5 |  | Kita-ku, Okayama
+
+        Important:
+        - Use only the provided schema.
+        - Pay attention to values shown in the retrieved rows.
+        - Return only SQL.
+        - Do not explain anything.
+
+        Question:
+        which has a distance less than 3.0 kilometers?
+
+        SQL:",SELECT name FROM table_203_273 WHERE distance_km < 3.0;,Bizen-Mikado,Okayama
+comparison,qwen2.5-coder:7b,zero-shot,"true or false. the television show ""the two ronnies"" featured more than 10 episodes in a season.","You are an expert Text-to-SQL assistant
+        Your task is to generate a syntactically correct SQLite SQL query based ONLY on the provided schema and question
+        Rules:
+        - Return ONLY the SQL query.
+        - Do NOT include explanations, markdown, comments, or extra text.
+        - Use ONLY tables and columns present in the schema.
+        - Do NOT invent column names or table names.
+
+        Database schema:
+
+        Table: table_203_461
+
+        Columns:
+        dvd_title, discs, year, no_of_ep, dvd_release_region_2, dvd_release_region_4
+
+        User question:
+        true or false. the television show ""the two ronnies"" featured more than 10 episodes in a season.
+
+        SQL:",SELECT COUNT(no_of_ep) > 10 FROM table_203_461 WHERE dvd_title = 'The Two Ronnies';,false,0
+comparison,deepseek-coder:6.7b,content-aware,which has a distance less than 3.0 kilometers?,"You are an expert Text-to-SQL assistant.
+
+        Your task is to generate a syntactically correct SQLite query based ONLY on the provided schema and question.
+
+        Rules:
+        - Return ONLY the SQL query.
+        - Do NOT include explanations, markdown, comments, or extra text.
+        - Use ONLY tables and columns present in the schema.
+        - Do NOT invent table names or column names.
+        - All table and column names are normalized and must be used exactly as provided.
+        - Preserve underscores (_) in table and column names.
+        - If filtering text values, use the values exactly as they appear in the table content.
+        
+
+        Database schema:
+
+        Table:
+        table_203_273
+
+        Columns:
+        name, japanese, distance_km, connections, location
+
+        Sample rows:
+
+                name japanese  distance_km                                                                                                                                                      connections         location
+     Okayama       岡山          0.0 Sanyō Shinkansen, Sanyō Main Line, Akō Line, Hakubi Line, Uno Line (Seto-Ōhashi Line), Tsuyama Line\nOkayama Electric Tramway: Higashiyama Line, Seikibashi Line Kita-ku, Okayama
+Bizen-Mikado     備前三門          1.9                                                                                                                                                                  Kita-ku, Okayama
+     Daianji      大安寺          3.3                                                                                                                                                                  Kita-ku, Okayama
+
+        User question:
+        which has a distance less than 3.0 kilometers?
+
+        SQL:",SELECT * FROM table_203_273 WHERE distance_km < 3.0;,Bizen-Mikado,Okayama
+ordering_temporal,deepseek-coder:6.7b,content-aware,who was born first? mary churchill or elizabeth churchill?,"You are an expert Text-to-SQL assistant.
+
+        Your task is to generate a syntactically correct SQLite query based ONLY on the provided schema and question.
+
+        Rules:
+        - Return ONLY the SQL query.
+        - Do NOT include explanations, markdown, comments, or extra text.
+        - Use ONLY tables and columns present in the schema.
+        - Do NOT invent table names or column names.
+        - All table and column names are normalized and must be used exactly as provided.
+        - Preserve underscores (_) in table and column names.
+        - If filtering text values, use the values exactly as they appear in the table content.
+        
+
+        Database schema:
+
+        Table:
+        table_204_626
+
+        Columns:
+        image, name, birth_date, death_date, brief_biography
+
+        Sample rows:
+
+        image                                                                               name       birth_date      death_date                                                                                                                                                                                                                                                                                                                                                                                                                         brief_biography
+                                                                       Harriet Churchill     October 1679    October 1679                                                                                                                                                                                                                                                                                                                                                                                                                          Died an infant
+      Henrietta Churchill (later Godolphin), 2nd Duchess of Marlborough in her own right     19 July 1681 24 October 1733                                                                                         Married The Hon. Francis Godolphin (later Viscount Rialton by courtesy and 2nd Earl of Godolphin respectively) on 23 April 1698. Their son, William, Marquess of Blandford died in 1731; their daughter Henrietta married Thomas Pelham-Holles, 1st Duke of Newcastle-upon-Tyne; their daughter Mary married Thomas Osborne, 4th Duke of Leeds.
+                                                          Anne Churchill (later Spencer) 27 February 1683   15 April 1716 Anne married the Whig politician Charles Spencer, 3rd Earl of Sunderland on 14 September 1699. After her sister Henrietta's death in 1733, their son, Charles became 3rd Duke of Marlborough. Their son John is the ancestor of the Earls Spencer and thus of Diana, Princess of Wales. Their daughter Diana nearly married Frederick, Prince of Wales, but when the plan failed, married Lord John Russell, later 4th Duke of Bedford.
+
+        User question:
+        who was born first? mary churchill or elizabeth churchill?
+
+        SQL:",SELECT * FROM table_204_626 WHERE name LIKE 'Mary Churchill%' OR name LIKE 'Elizabeth Churchill%' ORDER BY birth_date LIMIT 1;,Elizabeth Churchill,
+ordering_temporal,qwen2.5-coder:7b,embedding-content-aware,who was this player's next partner after playing with marc lopez in may 2011?,"You are an expert Text-to-SQL assistant.
+
+        Generate ONLY valid SQLite SQL.
+
+        Table:
+        table_204_724
+
+        Columns:
+        outcome, no, date, tournament, surface, partner, opponents_in_the_final, score_in_the_final
+
+        Relevant rows retrieved from the table:
+
+        Runner-up | 1.0 | 1 May 2011 | Estoril Open, Estoril, Portugal | Clay | Marc López | Eric Butorac
+ Jean-Julien Rojer | 3–6, 4–6
+Winner | 5.0 | 14 July 2012 | ATP Vegeta Croatia Open Umag, Umag, Croatia | Clay | Fernando Verdasco | Marcel Granollers
+ Marc López | 6–3, 7–6(7–4)
+Winner | 2.0 | 25 July 2010 | International German Open, Hamburg, Germany | Clay | Marc López | Jérémy Chardy
+ Paul-Henri Mathieu | 6–2, 2–6, [10–8]
+Winner | 4.0 | 4 March 2012 | Abierto Mexicano TELCEL, Acapulco, Mexico | Clay | Fernando Verdasco | Marcel Granollers
+ Marc López | 6–3, 6–4
+Winner | 1.0 | 9 May 2010 | Estoril Open, Estoril, Portugal | Clay | Marc López | Pablo Cuevas
+ Marcel Granollers | 6–7(1–7), 6–4, [10–4]
+
+        Important:
+        - Use only the provided schema.
+        - Pay attention to values shown in the retrieved rows.
+        - Return only SQL.
+        - Do not explain anything.
+
+        Question:
+        who was this player's next partner after playing with marc lopez in may 2011?
+
+        SQL:","SELECT partner 
+FROM table_204_724 
+WHERE date > '1 May 2011' AND partner != 'Marc López' 
+ORDER BY date ASC 
+LIMIT 1;",Santiago Gonzalez,Fernando Verdasco
+ordering_temporal,llama3.2:3b,embedding-content-aware,what team came in second to last place?,"You are an expert Text-to-SQL assistant.
+
+        Generate ONLY valid SQLite SQL.
+
+        Table:
+        table_204_397
+
+        Columns:
+        rank, team, athletes, run_1, run_2, run_3, run_4, final
+
+        Relevant rows retrieved from the table:
+
+        Silver | Italy (ITA) Italy II | Eugenio Monti, Ulrico Girardi, Renzo Alverà, & Renato Mocellini | 1:17.69 | 1:17.97 | 1:18.13 | 1:18.31 | 5:12.10
+18 | France (FRA) France I | André Robin, Pierre Bouvier, Jacques Panciroli, & Lucien Grosso | 1:20.00 | 1:21.25 | 1:20.95 | 1:21.63 | 5:23.83
+20 | Romania (ROU) Romania II | Constantin Dragomir, Vasile Panait, Ion Staicu, & Gheorghe Moldoveanu | 1:21.21 | 1:21.22 | 1:22.37 | 1:23.03 | 5:27.83
+Bronze | United States (USA) USA I | Arthur Tyler, William Dodge, Charles Butler, & James Lamy | 1:17.75 | 1:17.87 | 1:18.25 | 1:18.52 | 5:12.39
+16 | Sweden (SWE) Sweden I | Olle Axelsson, Ebbe Wallén, Sune Skagerling, & Gunnar Åhs | 1:18.95 | 1:19.98 | 1:22.75 | 1:21.86 | 5:23.54
+
+        Important:
+        - Use only the provided schema.
+        - Pay attention to values shown in the retrieved rows.
+        - Return only SQL.
+        - Do not explain anything.
+
+        Question:
+        what team came in second to last place?
+
+        SQL:",SELECT team FROM table_204_397 ORDER BY rank DESC LIMIT 1;,Romania,Italy (ITA) Italy II
+other,llama-3.3-70b,schema-linking,how long did ian armstrong serve?,"You are an expert Text-to-SQL assistant.
+
+        Generate ONLY valid SQLite SQL.
+
+        Table:
+        table_202_76
+
+        Most relevant columns for this question:
+        member, party, term
+
+        Relevant rows retrieved from the table:
+
+        Ian Armstrong | National | 1981–2007
+Griffith Evans | Country | 1938–1943
+James Martin |  | 1864–1869
+John Ryan |  | 1859–1864
+Robert Medcalf | Country | 1947–1950
+
+        Important:
+        - Use ONLY the columns listed above.
+        - Do NOT invent column names.
+        - Return only SQL, no explanation.
+
+        Question:
+        how long did ian armstrong serve?
+
+        SQL:",SELECT term FROM table_202_76 WHERE member = 'Ian Armstrong',26 years,1981–2007
+other,qwen2.5-coder:7b,zero-shot,does december or january have more snow days?,"You are an expert Text-to-SQL assistant
+        Your task is to generate a syntactically correct SQLite SQL query based ONLY on the provided schema and question
+        Rules:
+        - Return ONLY the SQL query.
+        - Do NOT include explanations, markdown, comments, or extra text.
+        - Use ONLY tables and columns present in the schema.
+        - Do NOT invent column names or table names.
+
+        Database schema:
+
+        Table: table_201_3
+
+        Columns:
+        month, jan, feb, mar, apr, may, jun, jul, aug, sep, oct, nov, dec, year
+
+        User question:
+        does december or january have more snow days?
+
+        SQL:",SELECT CASE WHEN dec > jan THEN 'December' ELSE 'January' END AS month_with_more_snow_days FROM table_201_3 ORDER BY (dec - jan) DESC LIMIT 1,January,December
+other,deepseek-coder:6.7b,embedding-content-aware,does december or january have more snow days?,"You are an expert Text-to-SQL assistant.
+
+        Generate ONLY valid SQLite SQL.
+
+        Table:
+        table_201_3
+
+        Columns:
+        month, jan, feb, mar, apr, may, jun, jul, aug, sep, oct, nov, dec, year
+
+        Relevant rows retrieved from the table:
+
+        Avg. snowy days | 0.03 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0.03
+Avg. precipitation days (≥ 0.1 mm) | 4.2 | 3.8 | 3.4 | 4.5 | 5.7 | 5.6 | 3.9 | 6.4 | 8.2 | 6.5 | 4.1 | 3.4 | 59.7
+Mean monthly sunshine hours | 193 | 137 | 155 | 167 | 163 | 178 | 194 | 226 | 167 | 142 | 196 | 185 | 2,104
+Daily mean °C (°F) | 14.4
+(57.9) | 16.6
+(61.9) | 20
+(68) | 23.4
+(74.1) | 26.2
+(79.2) | 27.9
+(82.2) | 28.6
+(83.5) | 28.5
+(83.3) | 26.2
+(79.2) | 22.4
+(72.3) | 18.4
+(65.1) | 15.1
+(59.2) | 22.3
+(72.1)
+Record low °C (°F) | −7
+(19) | −7
+(19) | −1
+(30) | 5
+(41) | 8
+(46) | 11.5
+(52.7) | 11
+(52) | 12.2
+(54) | 2
+(36) | 2
+(36) | −5
+(23) | −7.5
+(18.5) | −7.5
+(18.5)
+
+        Important:
+        - Use only the provided schema.
+        - Pay attention to values shown in the retrieved rows.
+        - Return only SQL.
+        - Do not explain anything.
+
+        Question:
+        does december or january have more snow days?
+
+        SQL:","SELECT month, dec, jan FROM table_201_3 WHERE month = 'Avg. snowy days';",January,Avg. snowy days
+temporal,llama-3.3-70b,embedding-content-aware,what year built is at the top?,"You are an expert Text-to-SQL assistant.
+
+        Generate ONLY valid SQLite SQL.
+
+        Table:
+        table_204_338
+
+        Columns:
+        location, coordinates, type, built, details
+
+        Relevant rows retrieved from the table:
+
+        Altai Republic | near Barnaul |  | 2013- | 
+Krasnoyarsk | May be the former radar site at Yeniseysk |  | 2013- | 
+Orenburg |  |  | 2013- | Started.
+Olenegorsk Radar Station, Murmansk | 68°6′59.63″N 33°55′8.69″E﻿ / ﻿68.1165639°N 33.9190806°E roughly | Voronezh-VP |  | Would replace Dnestr/Daugava radar at this site, claimed to start 2017
+Pionersky Radar Station at former Dunayevka air base near Pionersky, Kaliningrad | 54°51′26″N 20°10′56″E﻿ / ﻿54.857294°N 20.18235°E | Voronezh-DM | 2012 | Operational (in part) November 2011. Fully operational by 2014
+
+        Important:
+        - Use only the provided schema.
+        - Pay attention to values shown in the retrieved rows.
+        - Return only SQL.
+        - Do not explain anything.
+
+        Question:
+        what year built is at the top?
+
+        SQL:",SELECT built FROM table_204_338 ORDER BY built DESC LIMIT 1;,-2005,2013-
+temporal,deepseek-coder:6.7b,embedding-content-aware,was the sandia peak tramway innagurate before or after the 3s aerial tramway?,"You are an expert Text-to-SQL assistant.
+
+        Generate ONLY valid SQLite SQL.
+
+        Table:
+        table_203_457
+
+        Columns:
+        tramway, country, city, height_of_pylons, span_width_leaning_straight_line, span_width_horizontal_measurement, height_of_cable_over_ground, year_of_inauguration, notes
+
+        Relevant rows retrieved from the table:
+
+        Sandia Peak Tramway | USA | Albuquerque | 70.7 m, 21.33 m | 2353 m | ? | 274 m | 1966 | 
+3S Aerial Tramway | Austria | Kitzbühel | 0 m, 80m | 2507 m | ? | 400 m | 2004 | 
+Feldmoos-Chli-Titlis Aerial Tramway | Switzerland | Titlis | 37.6 m | 3476,2 m | ? | ? | 1979 | Temp. site tramway, demolished in 1986
+Peak 2 Peak Gondola | Canada | Whistler | 65m | 3024 m | 3019 m | 436 m | 2008 | 3S Aerial Tramway constructed by Doppelmayr
+Vallee Blanche Aerial Tramway | France | Mont Blanc | none | 2831 m, 1684 m | span is almost horizontal | appr. 300 m | 1958 | Rock anchored support structure
+
+        Important:
+        - Use only the provided schema.
+        - Pay attention to values shown in the retrieved rows.
+        - Return only SQL.
+        - Do not explain anything.
+
+        Question:
+        was the sandia peak tramway innagurate before or after the 3s aerial tramway?
+
+        SQL:","SELECT (year_of_inauguration > (SELECT year_of_inauguration FROM table_203_457 WHERE tramway = '3S Aerial Tramway')) AS Result
+FROM table_203_457
+WHERE tramway = 'Sandia Peak Tramway';",before,0
+temporal,gemma4:e4b,schema-linking,who transferred after 30 november 2001?,"You are an expert Text-to-SQL assistant.
+
+        Generate ONLY valid SQLite SQL.
+
+        Table:
+        table_204_482
+
+        Most relevant columns for this question:
+        date, position, name, from, fee
+
+        Relevant rows retrieved from the table:
+
+        30 November 2001 | GK | Antony Malessa | Oxford United | Free
+18 July 2001 | DF | Alex Smith | Port Vale | Free
+5 July 2001 | DF | Adrian Whitbread | Portsmouth | Free
+5 July 2001 | MF | Andy Hughes | Notts County | £250,000 by a tribunal
+28 January 2002 | MF | John Salako | Charlton Athletic | £50,000
+
+        Important:
+        - Use ONLY the columns listed above.
+        - Do NOT invent column names.
+        - Return only SQL, no explanation.
+
+        Question:
+        who transferred after 30 november 2001?
+
+        SQL:",SELECT name FROM table_204_482 WHERE date > '30 November 2001',John Salako|Frank Talia|Kevin Watson,Andy Hughes
+average,deepseek-coder:6.7b,zero-shot,was the average speed in the year 2011 of the indycar series above or below the average speed of the year before?,"You are an expert Text-to-SQL assistant
+        Your task is to generate a syntactically correct SQLite SQL query based ONLY on the provided schema and question
+        Rules:
+        - Return ONLY the SQL query.
+        - Do NOT include explanations, markdown, comments, or extra text.
+        - Use ONLY tables and columns present in the schema.
+        - Do NOT invent column names or table names.
+
+        Database schema:
+
+        Table: table_203_99
+
+        Columns:
+        season, date, driver, team, chassis, engine, race_distance_laps, race_distance_miles_km, race_time, average_speed_mph, report
+
+        User question:
+        was the average speed in the year 2011 of the indycar series above or below the average speed of the year before?
+
+        SQL:",SELECT AVG(average_speed_mph) FROM table_203_99 WHERE season LIKE '2011%';,below,90.949
+average,qwen2.5-coder:7b,content-aware,what was the average of the totals of nicky english and mark corrigan?,"You are an expert Text-to-SQL assistant.
+
+        Your task is to generate a syntactically correct SQLite query based ONLY on the provided schema and question.
+
+        Rules:
+        - Return ONLY the SQL query.
+        - Do NOT include explanations, markdown, comments, or extra text.
+        - Use ONLY tables and columns present in the schema.
+        - Do NOT invent table names or column names.
+        - All table and column names are normalized and must be used exactly as provided.
+        - Preserve underscores (_) in table and column names.
+        - If filtering text values, use the values exactly as they appear in the table content.
+        
+
+        Database schema:
+
+        Table:
+        table_204_952
+
+        Columns:
+        rank, player, county, tally, total, opposition
+
+        Sample rows:
+
+         rank        player    county tally  total opposition
+    1 Nicky English Tipperary  2-12     18     Antrim
+    2 Mark Corrigan    Offaly   3-7     16   Kilkenny
+    3  Joe Hennessy     Kerry   3-5     14   Limerick
+
+        User question:
+        what was the average of the totals of nicky english and mark corrigan?
+
+        SQL:","SELECT AVG(total) 
+FROM table_204_952 
+WHERE player IN ('Nicky English', 'Mark Corrigan');",17,14.5
+average,gpt-oss-120b,content-aware,what was the average chart position of their singles in the uk?,"You are an expert Text-to-SQL assistant.
+
+        Your task is to generate a syntactically correct SQLite query based ONLY on the provided schema and question.
+
+        Rules:
+        - Return ONLY the SQL query.
+        - Do NOT include explanations, markdown, comments, or extra text.
+        - Use ONLY tables and columns present in the schema.
+        - Do NOT invent table names or column names.
+        - All table and column names are normalized and must be used exactly as provided.
+        - Preserve underscores (_) in table and column names.
+        - If filtering text values, use the values exactly as they appear in the table content.
+        
+
+        Database schema:
+
+        Table:
+        table_203_661
+
+        Columns:
+        year, single, peak_chart_positions_us_mod, peak_chart_positions_uk, album
+
+        Sample rows:
+
+        Empty DataFrame
+Columns: [year, single, peak_chart_positions_us_mod, peak_chart_positions_uk, album]
+Index: []
+
+        User question:
+        what was the average chart position of their singles in the uk?
+
+        SQL:",SELECT AVG(peak_chart_positions_uk) FROM table_203_661;,60.5,

@@ -4,13 +4,24 @@ import numpy as np
 
 
 class PromptBuilder:
+    """
+    Builds the Text-to-SQL prompts compared in the benchmark.
 
-    def __init__(self):
+    IMPORTANT — experimental control: every prompt method shares the exact
+    same instruction block (`_base_instructions`) and the same skeleton
+    (`_assemble`). The ONLY thing that varies between methods is the
+    evidence given about the table. Otherwise the comparison would be
+    confounded: the original zero-shot prompt carried a shorter, different
+    rule list than the others, so part of the measured gain of
+    content-aware / retrieval prompts came from the extra instructions
+    rather than from the table content.
+    """
+
+    def __init__(self, embedding_model=None):
 
         # modelo leve para schema linking
         # carrega só quando necessário
-        self._schema_model = None
-
+        self._schema_model = embedding_model
 
     # ==========================================
     # SCHEMA LINKING
@@ -25,7 +36,6 @@ class PromptBuilder:
             )
 
         return self._schema_model
-
 
     def _select_relevant_columns(
         self,
@@ -67,28 +77,81 @@ class PromptBuilder:
             for i in top_indices_sorted
         ]
 
-
     # ==========================================
-    # BASE INSTRUCTIONS
+    # BASE INSTRUCTIONS (identical for every method)
     # ==========================================
 
     def _base_instructions(self):
 
-        return """
-        You are an expert Text-to-SQL assistant.
+        return (
+            "You are an expert Text-to-SQL assistant.\n"
+            "\n"
+            "Your task is to generate a syntactically correct SQLite query "
+            "based ONLY on the provided schema and question.\n"
+            "\n"
+            "Rules:\n"
+            "- Return ONLY the SQL query.\n"
+            "- Do NOT include explanations, markdown, comments, "
+            "or extra text.\n"
+            "- Use ONLY tables and columns present in the schema.\n"
+            "- Do NOT invent table names or column names.\n"
+            "- All table and column names are normalized and must be used "
+            "exactly as provided.\n"
+            "- Preserve underscores (_) in table and column names.\n"
+            "- If filtering text values, use the values exactly as they "
+            "appear in the table content."
+        )
 
-        Your task is to generate a syntactically correct SQLite query based ONLY on the provided schema and question.
+    # ==========================================
+    # COMMON SKELETON
+    # ==========================================
 
-        Rules:
-        - Return ONLY the SQL query.
-        - Do NOT include explanations, markdown, comments, or extra text.
-        - Use ONLY tables and columns present in the schema.
-        - Do NOT invent table names or column names.
-        - All table and column names are normalized and must be used exactly as provided.
-        - Preserve underscores (_) in table and column names.
-        - If filtering text values, use the values exactly as they appear in the table content.
+    def _assemble(
+        self,
+        question,
+        table_name,
+        columns,
+        columns_label="Columns",
+        evidence_label=None,
+        evidence=None,
+    ):
+        """
+        Assembles a prompt from the shared instruction block plus an
+        optional evidence section. `evidence` is the only thing that
+        distinguishes one prompt method from another.
         """
 
+        schema = ", ".join(columns)
+
+        sections = [
+            self._base_instructions(),
+            "",
+            "Database schema:",
+            "",
+            f"Table: {table_name}",
+            "",
+            f"{columns_label}:",
+            schema,
+        ]
+
+        if evidence:
+
+            sections += [
+                "",
+                f"{evidence_label}:",
+                "",
+                evidence,
+            ]
+
+        sections += [
+            "",
+            "User question:",
+            question,
+            "",
+            "SQL:",
+        ]
+
+        return "\n".join(sections).strip()
 
     # ==========================================
     # ZERO-SHOT
@@ -100,32 +163,13 @@ class PromptBuilder:
         table_name,
         columns
     ):
+        """Schema only — no table content."""
 
-        schema = ", ".join(columns)
-
-        prompt = f"""
-        You are an expert Text-to-SQL assistant
-        Your task is to generate a syntactically correct SQLite SQL query based ONLY on the provided schema and question
-        Rules:
-        - Return ONLY the SQL query.
-        - Do NOT include explanations, markdown, comments, or extra text.
-        - Use ONLY tables and columns present in the schema.
-        - Do NOT invent column names or table names.
-
-        Database schema:
-
-        Table: {table_name}
-
-        Columns:
-        {schema}
-
-        User question:
-        {question}
-
-        SQL:
-        """
-
-        return prompt.strip()
+        return self._assemble(
+            question,
+            table_name,
+            columns,
+        )
 
     # ==========================================
     # CONTENT-AWARE
@@ -138,36 +182,19 @@ class PromptBuilder:
         columns,
         sample_rows
     ):
-
-        schema = ", ".join(columns)
+        """Schema plus the first N rows of the table (no retrieval)."""
 
         rows_text = sample_rows.to_string(
             index=False
         )
 
-        prompt = f"""
-        {self._base_instructions()}
-
-        Database schema:
-
-        Table:
-        {table_name}
-
-        Columns:
-        {schema}
-
-        Sample rows:
-
-        {rows_text}
-
-        User question:
-        {question}
-
-        SQL:
-        """
-
-        return prompt.strip()
-
+        return self._assemble(
+            question,
+            table_name,
+            columns,
+            evidence_label="Sample rows",
+            evidence=rows_text,
+        )
 
     # ==========================================
     # EMBEDDING-RETRIEVAL
@@ -180,31 +207,15 @@ class PromptBuilder:
         columns,
         top_rows
     ):
+        """Schema plus the top-k rows retrieved for the question."""
 
-        schema = ", ".join(columns)
-
-        retrieved_rows = "\n".join(top_rows)
-
-        prompt = f"""
-        You are an expert Text-to-SQL assistant.
-
-        Table:
-        {table_name}
-
-        Columns:
-        {schema}
-
-        Relevant rows:
-        {retrieved_rows}
-
-        Question:
-        {question}
-
-        Generate ONLY SQLite SQL.
-        """
-
-        return prompt.strip()
-
+        return self._assemble(
+            question,
+            table_name,
+            columns,
+            evidence_label="Relevant rows retrieved from the table",
+            evidence="\n".join(top_rows),
+        )
 
     # ==========================================
     # EMBEDDING-CONTENT-AWARE
@@ -217,40 +228,21 @@ class PromptBuilder:
         columns,
         retrieved_rows
     ):
-
-        schema = ", ".join(columns)
-
-        rows_text = "\n".join(retrieved_rows)
-
-        prompt = f"""
-        You are an expert Text-to-SQL assistant.
-
-        Generate ONLY valid SQLite SQL.
-
-        Table:
-        {table_name}
-
-        Columns:
-        {schema}
-
-        Relevant rows retrieved from the table:
-
-        {rows_text}
-
-        Important:
-        - Use only the provided schema.
-        - Pay attention to values shown in the retrieved rows.
-        - Return only SQL.
-        - Do not explain anything.
-
-        Question:
-        {question}
-
-        SQL:
+        """
+        Same evidence as embedding-retrieval, but the retrieved rows are
+        presented as table content to be read for literal values.
         """
 
-        return prompt.strip()
-
+        return self._assemble(
+            question,
+            table_name,
+            columns,
+            evidence_label=(
+                "Relevant rows retrieved from the table "
+                "(use these literal values when filtering)"
+            ),
+            evidence="\n".join(retrieved_rows),
+        )
 
     # ==========================================
     # EMBEDDING-RETRIEVAL + SCHEMA LINKING
@@ -283,34 +275,11 @@ class PromptBuilder:
             )
         )
 
-        schema = ", ".join(relevant_columns)
-
-        retrieved_rows = "\n".join(top_rows)
-
-        prompt = f"""
-        You are an expert Text-to-SQL assistant.
-
-        Generate ONLY valid SQLite SQL.
-
-        Table:
-        {table_name}
-
-        Most relevant columns for this question:
-        {schema}
-
-        Relevant rows retrieved from the table:
-
-        {retrieved_rows}
-
-        Important:
-        - Use ONLY the columns listed above.
-        - Do NOT invent column names.
-        - Return only SQL, no explanation.
-
-        Question:
-        {question}
-
-        SQL:
-        """
-
-        return prompt.strip()
+        return self._assemble(
+            question,
+            table_name,
+            relevant_columns,
+            columns_label="Most relevant columns for this question",
+            evidence_label="Relevant rows retrieved from the table",
+            evidence="\n".join(top_rows),
+        )
